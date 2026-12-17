@@ -1,0 +1,14 @@
+diff --git a/services/payments/refund.py b/services/payments/refund.py
+index 4b825dc..9f1e2a1 100644
+--- a/services/payments/refund.py
++++ b/services/payments/refund.py
+@@ -40,2 +40,9 @@ def process_refund(db, order_id: str, reason: str):
+     order = db.fetch_one("SELECT * FROM orders WHERE id = :id", {"id": order_id})
++    amount = order.get("refundable_amount")
++    try:
++        gateway_resp = payment_gateway.refund(order["charge_id"], float(amount))
++    except Exception:
++        return {"status": "failed"}
++    db.execute(f"UPDATE orders SET status = 'refunded' WHERE id = '{order_id}'")
++    return {"status": "refunded", "amount": amount}
+     logger.info("refund_completed order_id=%s", order_id)

@@ -1,0 +1,10 @@
+[project]
+name = "code-review-agent"
+version = "0.1.0"
+description = "PR code review agent with persistent Hindsight memory and Band AI integration"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"
