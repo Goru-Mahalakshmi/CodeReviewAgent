@@ -1,0 +1,38 @@
+{
+  "pr_id": "pr-14",
+  "title": "Add wallet top-up",
+  "author": "Ananya Menon",
+  "files_changed": [
+    "payments/wallet.py"
+  ],
+  "diff": "diff --git a/payments/wallet.py b/payments/wallet.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/wallet.py\n@@ -0,0 +1,13 @@\n+from fastapi import APIRouter, Depends\n+from sqlalchemy.orm import Session\n+from app.db import get_db\n+from app.models import Wallet\n+\n+router = APIRouter()\n+\n+\n+@router.post(\"/wallet/topup\")\n+def top_up(payload: dict, db: Session = Depends(get_db)):\n+    wallet = db.get(Wallet, payload[\"wallet_id\"])\n+    wallet.balance += payload.get(\"amount\")\n+    db.commit()\n",
+  "human_review_comments": [
+    {
+      "file": "payments/wallet.py",
+      "line": 9,
+      "comment": "Team decision: every payment POST route must require an Idempotency-Key header."
+    },
+    {
+      "file": "payments/wallet.py",
+      "line": 12,
+      "comment": "This breaks on a null or negative amount. Guard it first."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "reliability",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

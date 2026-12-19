@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F7F1E3">
+<title>CodeReviewAgent</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #F7F1E3;        /* page */
+    --ivory: #FFFCF5;        /* surfaces */
+    --ink: #2A2723;
+    --ink-soft: #6B645A;
+    --sand: #E6DCC4;         /* rules and borders */
+    --sand-deep: #CFC19D;
+    --pine: #2E6B57;         /* memory on, primary action */
+    --pine-wash: #E4EFE7;
+    --brick: #A8402E;        /* repeats and team alerts */
+    --brick-wash: #F5DDD5;
+    --slate: #3B5F82;        /* accepted */
+    --amber-wash: #F4E5BF;
+    --amber-ink: #6A4B08;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 56px; background: var(--paper); color: var(--ink);
+    font: 15px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 4px; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+  p { margin: 0 0 8px; }
+  .tagline { color: var(--ink-soft); margin: 2px 0 0; }
+  .hint { color: var(--ink-soft); font-size: 13px; margin: 0 0 12px; max-width: 62ch; }
+
+  .bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin: 22px 0 8px; padding: 12px; background: var(--ivory);
+    border: 1px solid var(--sand); border-radius: 12px;
+  }
+  .bar label { font-weight: 600; }
+  select, textarea, button { font: inherit; color: inherit; }
+  select {
+    padding: 8px 10px; min-width: 260px; max-width: 100%; background: var(--paper);
+    border: 1px solid var(--sand-deep); border-radius: 8px;
+  }
+  button {
+    padding: 8px 14px; background: var(--ivory); border: 1px solid var(--sand-deep);
+    border-radius: 8px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink-soft); }
+  button:disabled { opacity: .55; cursor: default; }
+  button.primary { background: var(--pine); border-color: var(--pine); color: #fff; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #265a49; border-color: #265a49; }
+  :is(button, select, textarea, summary):focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+
+  details.own > summary { cursor: pointer; color: var(--ink-soft); padding: 4px 2px; }
+  details.own { flex-basis: 100%; }
+  textarea {
+    width: 100%; height: 96px; margin-top: 8px; padding: 10px; background: var(--paper);
+    border: 1px solid var(--sand-deep); border-radius: 8px;
+    font: 13px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  #status { min-height: 1.5em; margin: 6px 2px; color: var(--ink-soft); }
+  #status.error { color: var(--brick); font-weight: 600; }
+
+  .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .lane { border-radius: 14px; padding: 16px; border: 1px solid var(--sand); }
+  .lane.without { background: transparent; border-style: dashed; border-color: var(--sand-deep); }
+  .lane.with { background: var(--ivory); border-top: 4px solid var(--pine); }
+  .meta { color: var(--ink-soft); font-size: 13px; }
+  .empty { color: var(--ink-soft); font-style: italic; }
+
+  .comment { background: var(--paper); border: 1px solid var(--sand); border-radius: 10px; padding: 12px; margin: 10px 0; }
+  .with .comment { background: #FFFFFF; }
+  .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .where { font: 12.5px ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .chip { padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--sand); }
+  .chip.critical, .chip.high { background: var(--brick-wash); color: var(--brick); }
+  .chip.medium { background: var(--amber-wash); color: var(--amber-ink); }
+  .chip.low, .chip.nit { background: var(--pine-wash); color: var(--pine); }
+  .category { font-weight: 600; }
+  pre.fix {
+    margin: 8px 0 0; padding: 10px; background: var(--paper); border-radius: 8px; white-space: pre-wrap;
+    font: 12.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere;
+  }
+  .recall { margin: 8px 0 0; padding: 8px 10px; background: var(--pine-wash); border-left: 3px solid var(--pine); border-radius: 0 8px 8px 0; }
+  .recall b { color: var(--pine); }
+  .alert { margin: 10px 0; padding: 10px 12px; background: var(--brick-wash); border-left: 3px solid var(--brick); border-radius: 0 8px 8px 0; }
+  .feedback { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .feedback .done { color: var(--ink-soft); font-size: 13px; }
+  .feedback .fail { color: var(--brick); font-size: 13px; }
+
+  .lower { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; align-items: start; }
+  .panel { background: var(--ivory); border: 1px solid var(--sand); border-radius: 14px; padding: 16px; }
+  .panel header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .summary-text { white-space: pre-wrap; margin: 0 0 8px; }
+  .learned details { border-top: 1px solid var(--sand); padding: 8px 0; }
+  .learned summary { cursor: pointer; font-weight: 600; }
+  .learned details p { margin: 6px 0 0; color: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; font-size: 13.5px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  #chart text { fill: var(--ink-soft); font-size: 12px; }
+
+  @media (max-width: 780px) {
+    .compare, .lower { grid-template-columns: 1fr; }
+    select { min-width: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CodeReviewAgent</h1>
+    <p class="tagline">Code reviews that remember what your team decided.</p>
+  </header>
+
+  <section class="bar" aria-label="Choose a pull request">
+    <label for="pr">Pull request</label>
+    <select id="pr"></select>
+    <button id="run" class="primary">Compare with and without memory</button>
+    <details class="own">
+      <summary>Review your own diff instead</summary>
+      <textarea id="diff" aria-label="Paste a unified diff" placeholder="Paste a unified diff (git diff output)"></textarea>
+    </details>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section class="compare" aria-label="Review comparison">
+    <div class="lane without">
+      <h2>Without memory</h2>
+      <p class="hint">The generic baseline. There are no accept or reject buttons here because this review used nothing the agent has learned.</p>
+      <div id="off"></div>
+    </div>
+    <div class="lane with">
+      <h2>With memory</h2>
+      <p class="hint">Comments cite the team history the agent recalled. Accept or reject to teach it.</p>
+      <div id="on"></div>
+    </div>
+  </section>
+
+  <section class="lower">
+    <div class="panel learned">
+      <header>
+        <h2>What the agent has learned</h2>
+        <button id="learn">Refresh</button>
+      </header>
+      <div id="learned"></div>
+    </div>
+    <div class="panel">
+      <header><h2>Learning curve</h2></header>
+      <div id="legend" class="legend"></div>
+      <svg id="chart" viewBox="0 0 640 220" width="100%" role="img" aria-label="Learning curve across pull requests"></svg>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/* Everything is written with textContent and setAttribute, never innerHTML. */
+function el(tag, text, parent, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+
+function svgEl(tag, attrs, parent) {
+  const node = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  parent.append(node);
+  return node;
+}
+
+function setStatus(text, isError = false) {
+  const status = $("status");
+  status.textContent = text;
+  status.className = isError ? "error" : "";
+}
+
+function placeholder(box, text) {
+  box.textContent = "";
+  el("p", text, box, "empty");
+}
+
+async function api(path, body) {
+  const options = body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const response = await fetch(path, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = Array.isArray(data.detail) ? data.detail.map(d => d.msg).join("; ") : data.detail;
+    throw new Error(detail || `Request failed (${response.status})`);
+  }
+  return data;
+}
+
+function show(box, res, { feedback }) {
+  box.textContent = "";
+  el("p", res.summary, box);
+  el("p", `Model: ${res.model_used}. Memory: ${res.memory_status}.`, box, "meta");
+  // A team alert comes from the learning layer and arrives both as a comment and in res.escalations.
+  // Show it once, as a callout with its suggested fix, and never offer accept or reject on it.
+  const alerts = res.comments.filter(c => c.category === "team_escalation");
+  const comments = res.comments.filter(c => c.category !== "team_escalation");
+  if (alerts.length) {
+    alerts.forEach(a => {
+      const card = el("div", "", box, "alert");
+      el("b", "Team alert", card);
+      el("p", a.comment, card);
+      if (a.suggested_fix) el("p", a.suggested_fix, card, "meta");
+    });
+  } else {
+    (res.escalations || []).forEach(text => el("p", "Team alert: " + text, box, "alert"));
+  }
+  if (!comments.length) el("p", "No comments for this pull request.", box, "empty");
+
+  comments.forEach(c => {
+    const card = el("div", "", box, "comment");
+    const head = el("div", "", card, "head");
+    el("span", c.severity, head, "chip " + String(c.severity).toLowerCase());
+    el("span", c.category, head, "category");
+    el("span", `${c.file}:${c.line ?? ""}`, head, "where");
+    el("p", c.comment, card);
+    if (c.suggested_fix) el("pre", c.suggested_fix, card, "fix");
+    if (c.memory_basis) {
+      const recall = el("p", "", card, "recall");
+      el("b", "From memory: ", recall);
+      recall.append(document.createTextNode(c.memory_basis));
+    }
+    if (!feedback) return;
+
+    const row = el("div", "", card, "feedback");
+    [["Accept", "Accepted", true], ["Reject", "Rejected", false]].forEach(([label, done, accepted]) => {
+      const button = el("button", label, row);
+      button.onclick = async () => {
+        const reason = accepted ? null : window.prompt("Why reject it? (optional)");
+        if (reason === null && !accepted) return;       // cancelled the prompt
+        row.querySelectorAll("button").forEach(b => { b.disabled = true; });
+        try {
+          await api("/feedback", { pr_id: res.pr_id, comment_id: c.id, accepted, reason });
+          el("span", done, row, "done");
+          await chart();
+        } catch (e) {
+          row.querySelectorAll("button").forEach(b => { b.disabled = false; });
+          el("span", e.message, row, "fail");
+        }
+      };
+    });
+  });
+}
+
+$("run").onclick = async () => {
+  const diff = $("diff").value.trim();
+  const base = diff ? { diff } : { pr_id: $("pr").value };
+  const button = $("run");
+  button.disabled = true;
+  button.textContent = "Reviewing...";
+  setStatus("Running the review twice: once without memory, once with it.");
+  try {
+    show($("off"), await api("/review", { ...base, use_memory: false }), { feedback: false });
+    show($("on"), await api("/review", { ...base, use_memory: true }), { feedback: true });
+    setStatus("");
+    await chart();
+  } catch (e) {
+    setStatus("The review did not finish: " + e.message, true);
+  }
+  button.disabled = false;
+  button.textContent = "Compare with and without memory";
+};
+
+$("learn").onclick = async () => {
+  const box = $("learned");
+  placeholder(box, "Loading...");
+  try {
+    const learned = await api("/learned");
+    box.textContent = "";
+    el("p", learned.summary || "Nothing learned yet. Review and rate a few pull requests first.", box, "summary-text");
+    for (const key of ["conventions", "recurring_mistakes", "rejected_patterns", "decisions"]) {
+      const details = el("details", "", box);
+      el("summary", `${key.replaceAll("_", " ")} (${learned[key].length})`, details);
+      if (!learned[key].length) el("p", "None yet.", details, "empty");
+      learned[key].forEach(text => el("p", text, details));
+    }
+  } catch (e) {
+    placeholder(box, "Could not load what the agent has learned: " + e.message);
+  }
+};
+
+const SERIES = [
+  ["memory_informed_ratio", "var(--pine)", "From memory"],
+  ["low_severity_share", "var(--brick)", "Low-severity nits"],
+  ["acceptance_rate", "var(--slate)", "Accepted"],
+];
+
+const percent = v => (v == null ? "none yet" : `${Math.round(v * 100)}%`);
+
+async function chart() {
+  const { prs } = await api("/metrics");
+  const svg = $("chart");
+  const legend = $("legend");
+  svg.textContent = "";
+  legend.textContent = "";
+
+  if (!prs.length) {
+    svgEl("text", { x: 320, y: 110, "text-anchor": "middle" }, svg).textContent =
+      "Review a few pull requests to draw the curve.";
+    return;
+  }
+
+  const last = prs[prs.length - 1];
+  SERIES.forEach(([key, color, label]) => {
+    const item = el("span", "", legend);
+    const dot = el("i", "", item);
+    dot.style.background = color;
+    item.append(document.createTextNode(`${label}: ${percent(last[key])}`));
+  });
+  el("span", `Latest: ${last.pr_id}`, legend, "meta");
+
+  const x = i => 48 + (i * 570) / Math.max(prs.length - 1, 1);
+  const y = v => 190 - v * 170;
+  [0, 0.5, 1].forEach(v => {
+    svgEl("line", { x1: 48, x2: 618, y1: y(v), y2: y(v), stroke: "var(--sand)" }, svg);
+    svgEl("text", { x: 6, y: y(v) + 4 }, svg).textContent = `${v * 100}%`;
+  });
+  prs.forEach((p, i) => {
+    if (prs.length <= 12 || i % 2 === 0) {
+      svgEl("text", { x: x(i), y: 212, "text-anchor": "middle" }, svg).textContent = p.pr_id.replace("pr-", "#");
+    }
+  });
+  SERIES.forEach(([key, color]) => {
+    // A metric is null when there is nothing to divide by; skip it instead of plotting 0%.
+    const points = prs.map((p, i) => (p[key] == null ? null : [x(i), y(p[key])])).filter(Boolean);
+    if (points.length > 1) {
+      svgEl("polyline", { points: points.map(q => q.join(",")).join(" "), fill: "none", stroke: color,
+                          "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
+    }
+    points.forEach(([cx, cy]) => svgEl("circle", { cx, cy, r: 3.5, fill: color }, svg));
+  });
+}
+
+placeholder($("off"), "Compare a pull request to see the generic review.");
+placeholder($("on"), "Compare a pull request to see what the agent recalls.");
+placeholder($("learned"), "Press Refresh to read what the agent has learned from your team.");
+api("/prs")
+  .then(list => list.forEach(p => { el("option", `${p.pr_id}: ${p.title}`, $("pr")).value = p.pr_id; }))
+  .catch(e => setStatus("Could not load the pull requests: " + e.message, true));
+chart().catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "pr_id": "pr-17",
+  "title": "Add chargeback handling",
+  "author": "Ravi Kumar",
+  "files_changed": [
+    "payments/chargebacks.py"
+  ],
+  "diff": "diff --git a/payments/chargebacks.py b/payments/chargebacks.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/chargebacks.py\n@@ -0,0 +1,9 @@\n+from decimal import Decimal\n+from sqlalchemy.orm import Session\n+from app.models import Chargeback\n+\n+\n+def record_chargeback(db: Session, event: dict):\n+    disputed = Decimal(str(event.get(\"amount\")))\n+    db.add(Chargeback(order_id=event[\"order_id\"], amount=disputed))\n+    db.commit()\n",
+  "human_review_comments": [
+    {
+      "file": "payments/chargebacks.py",
+      "line": 7,
+      "comment": "Please add the amount check; we cannot trust the payload."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

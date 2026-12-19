@@ -1,0 +1,38 @@
+{
+  "pr_id": "pr-13",
+  "title": "Add invoice download route",
+  "author": "Ravi Kumar",
+  "files_changed": [
+    "orders/invoices.py"
+  ],
+  "diff": "diff --git a/orders/invoices.py b/orders/invoices.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/invoices.py\n@@ -0,0 +1,12 @@\n+from fastapi import APIRouter, Depends\n+from sqlalchemy.orm import Session\n+from app.db import get_db\n+from app.models import Invoice\n+\n+router = APIRouter()\n+\n+\n+@router.get(\"/orders/{order_id}/invoice\")\n+def download_invoice(order_id: str, db: Session = Depends(get_db)):\n+    invoiceData = db.get(Invoice, order_id)\n+    return invoiceData.pdf_url\n",
+  "human_review_comments": [
+    {
+      "file": "orders/invoices.py",
+      "line": 9,
+      "comment": "New endpoint needs tests for success and failure cases."
+    },
+    {
+      "file": "orders/invoices.py",
+      "line": 11,
+      "comment": "We use snake_case in Python. Rename this."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "testing",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "naming",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

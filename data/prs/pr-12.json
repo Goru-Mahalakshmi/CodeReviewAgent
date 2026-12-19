@@ -1,0 +1,28 @@
+{
+  "pr_id": "pr-12",
+  "title": "Sync inventory after order",
+  "author": "Sameer Iqbal",
+  "files_changed": [
+    "orders/inventory.py"
+  ],
+  "diff": "diff --git a/orders/inventory.py b/orders/inventory.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/inventory.py\n@@ -0,0 +1,9 @@\n+from app.inventory import inventory_client\n+from app.models import Order\n+\n+\n+def sync_inventory(order: Order):\n+    try:\n+        inventory_client.reserve(order.items, timeout=3)\n+    except Exception:\n+        print(\"inventory failed\")\n",
+  "human_review_comments": [
+    {
+      "file": "orders/inventory.py",
+      "line": 8,
+      "comment": "Do not swallow this exception. Log it with the order id and re-raise."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "error-handling",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

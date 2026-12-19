@@ -1,0 +1,28 @@
+{
+  "pr_id": "pr-04",
+  "title": "Add order cancellation",
+  "author": "Sameer Iqbal",
+  "files_changed": [
+    "orders/cancel.py"
+  ],
+  "diff": "diff --git a/orders/cancel.py b/orders/cancel.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/cancel.py\n@@ -0,0 +1,8 @@\n+from sqlalchemy.orm import Session\n+from app.models import Order\n+\n+\n+def cancelOrder(db: Session, orderId: str):\n+    order = db.get(Order, orderId)\n+    order.status = \"cancelled\"\n+    db.commit()\n",
+  "human_review_comments": [
+    {
+      "file": "orders/cancel.py",
+      "line": 5,
+      "comment": "We use snake_case in Python. Rename this."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "naming",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "docstring",
+      "accepted": false,
+      "reason": "We do not require docstrings on internal helpers."
+    }
+  ]
+}

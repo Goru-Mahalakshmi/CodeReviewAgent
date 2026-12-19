@@ -1,0 +1,23 @@
+{
+  "pr_id": "pr-02",
+  "title": "Add order status lookup",
+  "author": "Ananya Menon",
+  "files_changed": [
+    "orders/status.py"
+  ],
+  "diff": "diff --git a/orders/status.py b/orders/status.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/status.py\n@@ -0,0 +1,7 @@\n+from sqlalchemy import text\n+from sqlalchemy.orm import Session\n+\n+\n+def get_status(db: Session, order_id: str):\n+    row = db.execute(text(f\"SELECT status FROM orders WHERE id = '{order_id}'\")).first()\n+    return row.status\n",
+  "human_review_comments": [
+    {
+      "file": "orders/status.py",
+      "line": 6,
+      "comment": "Team decision: no raw SQL. Use the SQLAlchemy query builder."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "security",
+      "accepted": true,
+      "reason": null
+    }
+  ]
+}

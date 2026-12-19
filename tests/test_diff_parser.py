@@ -77,4 +77,3 @@ def test_multifile_diff_without_git_header() -> None:
 """
     parsed = parse_unified_diff(diff)
     assert [f.path for f in parsed.code_files] == ["one.py", "two.py"]
-

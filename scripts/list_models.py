@@ -33,9 +33,7 @@ def main() -> int:
         return 1
 
     payload = response.json()
-    model_ids = sorted(
-        item["id"] for item in payload.get("data", []) if isinstance(item, dict) and "id" in item
-    )
+    model_ids = sorted(item["id"] for item in payload.get("data", []) if isinstance(item, dict) and "id" in item)
 
     print(f"Found {len(model_ids)} Groq models:")
     for model_id in model_ids:

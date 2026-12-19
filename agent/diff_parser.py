@@ -128,9 +128,8 @@ def _split_diff_sections(diff_text: str) -> list[tuple[str, list[str]]]:
             raw_b = parts[-1] if len(parts) >= 4 else "unknown"
             current_path = raw_b[2:] if raw_b.startswith("b/") else raw_b
             current_lines = [line]
-        elif (
-            (line.startswith("--- a/") or line == "--- /dev/null")
-            and (not current_lines or not current_lines[0].startswith("diff --git "))
+        elif (line.startswith("--- a/") or line == "--- /dev/null") and (
+            not current_lines or not current_lines[0].startswith("diff --git ")
         ):
             _flush()
             current_path = None
@@ -182,10 +181,7 @@ def parse_unified_diff(diff_text: str, max_chars: int = 28000) -> ParsedDiff:
 
     for path, sec_lines in sections:
         raw_sec = "\n".join(sec_lines)
-        binary = any(
-            line.startswith("Binary files ") or line.startswith("GIT binary patch")
-            for line in sec_lines
-        )
+        binary = any(line.startswith("Binary files ") or line.startswith("GIT binary patch") for line in sec_lines)
         non_code = binary or is_non_code_file(path)
         lang = detect_language(path)
 
@@ -267,9 +263,7 @@ def _render_budgeted_diff(code_files: list[DiffFile], max_chars: int) -> tuple[s
             chunks.append(text)
         else:
             omitted = len(text) - per_file_budget
-            chunks.append(
-                f"{text[:per_file_budget]}\n... [truncated {omitted} chars from {df.path}] ..."
-            )
+            chunks.append(f"{text[:per_file_budget]}\n... [truncated {omitted} chars from {df.path}] ...")
 
     combined = "\n\n".join(chunks)
     if len(combined) > max_chars:
