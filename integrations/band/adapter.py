@@ -16,10 +16,11 @@ from band.runtime.formatters import strip_leading_mentions
 
 from agent.config import get_settings
 from agent.service import ReviewService
+from agent.project_audit import audit_project, format_audit_report
 
 logger = logging.getLogger(__name__)
 
-HELP = "Send: review pr-01 | accept pr-01-c1 | reject pr-01-c1 reason | or paste a diff."
+HELP = "Send: audit project | review pr-01 | accept pr-01-c1 | reject pr-01-c1 reason | or paste a diff."
 
 
 def handle_text(service: ReviewService, text: str) -> str:
@@ -41,6 +42,14 @@ def handle_text(service: ReviewService, text: str) -> str:
             return format_review(result)
 
         command = words[0].lower()
+
+        # Run a read-only project audit.
+        if command == "audit":
+            if len(words) < 2 or words[1].lower() != "project":
+                return HELP
+
+            report = audit_project()
+            return format_audit_report(report)
 
         # Review an existing pull request.
         if command == "review" and len(words) > 1:
