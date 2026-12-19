@@ -1,0 +1,33 @@
+{
+  "pr_id": "pr-05",
+  "title": "Add payment capture route",
+  "author": "Ravi Kumar",
+  "files_changed": [
+    "payments/capture.py"
+  ],
+  "diff": "diff --git a/payments/capture.py b/payments/capture.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/capture.py\n@@ -0,0 +1,10 @@\n+from fastapi import APIRouter, Depends\n+from app.gateway import gateway\n+from app.models import CaptureRequest\n+\n+router = APIRouter()\n+\n+\n+@router.post(\"/capture\")\n+def capture(payload: CaptureRequest):\n+    return gateway.capture(payload.charge_id, float(payload.amount), timeout=5)\n",
+  "human_review_comments": [
+    {
+      "file": "payments/capture.py",
+      "line": 8,
+      "comment": "Team decision: every payment POST route must require an Idempotency-Key header."
+    },
+    {
+      "file": "payments/capture.py",
+      "line": 10,
+      "comment": "Team decision: money is Decimal, never float."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "reliability",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    }
+  ]
+}

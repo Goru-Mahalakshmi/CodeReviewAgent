@@ -1,0 +1,33 @@
+{
+  "pr_id": "pr-01",
+  "title": "Add refund endpoint",
+  "author": "Ravi Kumar",
+  "files_changed": [
+    "payments/refunds.py"
+  ],
+  "diff": "diff --git a/payments/refunds.py b/payments/refunds.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/refunds.py\n@@ -0,0 +1,12 @@\n+from fastapi import APIRouter, Depends\n+from sqlalchemy.orm import Session\n+from app.db import get_db\n+from app.gateway import gateway\n+\n+router = APIRouter()\n+\n+\n+@router.post(\"/refunds\")\n+def create_refund(payload: dict, db: Session = Depends(get_db)):\n+    amount = payload.get(\"amount\")\n+    return gateway.refund(payload[\"charge_id\"], amount, timeout=5)\n",
+  "human_review_comments": [
+    {
+      "file": "payments/refunds.py",
+      "line": 9,
+      "comment": "New endpoint needs tests for success and failure cases."
+    },
+    {
+      "file": "payments/refunds.py",
+      "line": 12,
+      "comment": "Validate that amount is present and greater than zero before using it."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "testing",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    }
+  ]
+}

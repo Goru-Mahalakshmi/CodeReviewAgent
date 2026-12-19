@@ -1,0 +1,38 @@
+{
+  "pr_id": "pr-15",
+  "title": "Add bulk refund job",
+  "author": "Priya Nair",
+  "files_changed": [
+    "payments/bulk_refunds.py"
+  ],
+  "diff": "diff --git a/payments/bulk_refunds.py b/payments/bulk_refunds.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/bulk_refunds.py\n@@ -0,0 +1,9 @@\n+from app.gateway import gateway\n+\n+\n+def bulk_refund(rows: list[dict]):\n+    for row in rows:\n+        try:\n+            gateway.refund(row[\"charge_id\"], float(row[\"amount\"]))\n+        except Exception:\n+            continue\n",
+  "human_review_comments": [
+    {
+      "file": "payments/bulk_refunds.py",
+      "line": 7,
+      "comment": "Team decision: money is Decimal, never float."
+    },
+    {
+      "file": "payments/bulk_refunds.py",
+      "line": 8,
+      "comment": "A bare except hides gateway failures from on-call."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "error-handling",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

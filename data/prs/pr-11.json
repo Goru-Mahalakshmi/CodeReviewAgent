@@ -1,0 +1,48 @@
+{
+  "pr_id": "pr-11",
+  "title": "Add charge endpoint",
+  "author": "Priya Nair",
+  "files_changed": [
+    "payments/charges.py"
+  ],
+  "diff": "diff --git a/payments/charges.py b/payments/charges.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/charges.py\n@@ -0,0 +1,9 @@\n+from fastapi import APIRouter, Depends\n+from app.gateway import gateway\n+\n+router = APIRouter()\n+\n+\n+@router.post(\"/charges\")\n+def create_charge(payload: dict):\n+    return gateway.charge(payload[\"customer_id\"], payload[\"amount\"], timeout=5)\n",
+  "human_review_comments": [
+    {
+      "file": "payments/charges.py",
+      "line": 7,
+      "comment": "Team decision: every payment POST route must require an Idempotency-Key header."
+    },
+    {
+      "file": "payments/charges.py",
+      "line": 8,
+      "comment": "No test covers this route yet."
+    },
+    {
+      "file": "payments/charges.py",
+      "line": 9,
+      "comment": "Validate that amount is present and greater than zero before using it."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "reliability",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "testing",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

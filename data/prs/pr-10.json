@@ -1,0 +1,38 @@
+{
+  "pr_id": "pr-10",
+  "title": "Add coupon application",
+  "author": "Ananya Menon",
+  "files_changed": [
+    "orders/coupons.py"
+  ],
+  "diff": "diff --git a/orders/coupons.py b/orders/coupons.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/coupons.py\n@@ -0,0 +1,12 @@\n+from decimal import Decimal\n+from app.models import Order\n+from app.services import lookup_discount\n+\n+\n+def apply_coupon(order: Order, couponCode: str):\n+    try:\n+        discount = lookup_discount(couponCode)\n+    except Exception:\n+        discount = Decimal(\"0\")\n+    order.total -= discount\n+    return order\n",
+  "human_review_comments": [
+    {
+      "file": "orders/coupons.py",
+      "line": 6,
+      "comment": "camelCase slipped in again; use snake_case."
+    },
+    {
+      "file": "orders/coupons.py",
+      "line": 9,
+      "comment": "Catch the specific error and keep the traceback."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "naming",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "error-handling",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

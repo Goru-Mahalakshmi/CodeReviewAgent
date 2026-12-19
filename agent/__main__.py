@@ -12,6 +12,8 @@ from agent.reviewer import CodeReviewer
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Run CodeReviewAgent on a PR diff.")
     parser.add_argument("--title", required=True, help="Pull request title")
     parser.add_argument("--author", default="unknown", help="Pull request author")

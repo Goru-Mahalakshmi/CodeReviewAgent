@@ -1,0 +1,53 @@
+{
+  "pr_id": "pr-18",
+  "title": "Add subscription renewal",
+  "author": "Ananya Menon",
+  "files_changed": [
+    "payments/subscriptions.py"
+  ],
+  "diff": "diff --git a/payments/subscriptions.py b/payments/subscriptions.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/subscriptions.py\n@@ -0,0 +1,16 @@\n+from fastapi import APIRouter, Depends\n+from sqlalchemy.orm import Session\n+from app.db import get_db\n+from app.gateway import gateway\n+from app.models import Subscription\n+\n+router = APIRouter()\n+\n+\n+@router.post(\"/subscriptions/{sub_id}/renew\")\n+def renew(sub_id: str, db: Session = Depends(get_db)):\n+    sub = db.get(Subscription, sub_id)\n+    try:\n+        return gateway.charge(sub.customer_id, sub.price)\n+    except Exception:\n+        return {\"ok\": False}\n",
+  "human_review_comments": [
+    {
+      "file": "payments/subscriptions.py",
+      "line": 10,
+      "comment": "Team decision: every payment POST route must require an Idempotency-Key header."
+    },
+    {
+      "file": "payments/subscriptions.py",
+      "line": 11,
+      "comment": "No test covers this route yet."
+    },
+    {
+      "file": "payments/subscriptions.py",
+      "line": 14,
+      "comment": "Team decision: every gateway call sets an explicit timeout."
+    },
+    {
+      "file": "payments/subscriptions.py",
+      "line": 15,
+      "comment": "Catch the specific error and keep the traceback."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "reliability",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "testing",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "error-handling",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

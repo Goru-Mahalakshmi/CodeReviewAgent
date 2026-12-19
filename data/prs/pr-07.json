@@ -1,0 +1,38 @@
+{
+  "pr_id": "pr-07",
+  "title": "Expose order history endpoint",
+  "author": "Priya Nair",
+  "files_changed": [
+    "orders/history.py"
+  ],
+  "diff": "diff --git a/orders/history.py b/orders/history.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/history.py\n@@ -0,0 +1,12 @@\n+from fastapi import APIRouter, Depends\n+from sqlalchemy.orm import Session\n+from app.db import get_db\n+from app.models import Order\n+\n+router = APIRouter()\n+\n+\n+@router.get(\"/customers/{customer_id}/orders\")\n+def order_history(customer_id: str, db: Session = Depends(get_db)):\n+    CustomerOrders = db.query(Order).filter_by(customer_id=customer_id).all()\n+    return CustomerOrders\n",
+  "human_review_comments": [
+    {
+      "file": "orders/history.py",
+      "line": 9,
+      "comment": "Please add tests before we merge a new route."
+    },
+    {
+      "file": "orders/history.py",
+      "line": 11,
+      "comment": "Naming does not match the rest of the service (snake_case)."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "testing",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "naming",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "docstring",
+      "accepted": false,
+      "reason": "The route name is self-explanatory."
+    }
+  ]
+}

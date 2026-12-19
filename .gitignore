@@ -224,3 +224,8 @@ __marimo__/
 
 # Local review cache
 .cache/
+
+# Local application data
+data/reviews.db
+data/demo_bank.txt
+

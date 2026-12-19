@@ -1,0 +1,33 @@
+{
+  "pr_id": "pr-08",
+  "title": "Add payout scheduling",
+  "author": "Sameer Iqbal",
+  "files_changed": [
+    "payments/payouts.py"
+  ],
+  "diff": "diff --git a/payments/payouts.py b/payments/payouts.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/payouts.py\n@@ -0,0 +1,7 @@\n+from decimal import Decimal\n+from app.gateway import gateway\n+\n+\n+def schedule_payout(merchant_id: str, payload: dict):\n+    payout_amount = Decimal(str(payload.get(\"amount\")))\n+    return gateway.payout(merchant_id, payout_amount)\n",
+  "human_review_comments": [
+    {
+      "file": "payments/payouts.py",
+      "line": 6,
+      "comment": "Please add the amount check; we cannot trust the payload."
+    },
+    {
+      "file": "payments/payouts.py",
+      "line": 7,
+      "comment": "Team decision: every gateway call sets an explicit timeout."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "reliability",
+      "accepted": true,
+      "reason": null
+    }
+  ]
+}

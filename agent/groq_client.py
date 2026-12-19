@@ -178,9 +178,7 @@ def parse_review_payload(
             "category": str(item.get("category") or "maintainability"),
             "comment": str(item.get("comment") or "").strip(),
             "suggested_fix": str(item.get("suggested_fix") or "").strip(),
-            "memory_basis": str(item.get("memory_basis") or "").strip()
-            if memory_enabled
-            else "",
+            "memory_basis": str(item.get("memory_basis") or "").strip() if memory_enabled else "",
         }
         if not normalized["comment"]:
             continue
@@ -226,9 +224,7 @@ class GroqClient:
     def _get_client(self) -> Groq:
         if self._client is None:
             if not self.settings.groq_api_key:
-                raise GroqReviewError(
-                    "GROQ_API_KEY is not set. Add it to your .env file."
-                )
+                raise GroqReviewError("GROQ_API_KEY is not set. Add it to your .env file.")
             self._client = Groq(api_key=self.settings.groq_api_key)
         return self._client
 
@@ -285,10 +281,7 @@ class GroqClient:
                 logger.error("Model=%s failed: %s", model, exc)
                 errors.append(f"{model}: {exc}")
 
-        raise GroqReviewError(
-            "All configured Groq models failed to return a valid review: "
-            + " | ".join(errors)
-        )
+        raise GroqReviewError("All configured Groq models failed to return a valid review: " + " | ".join(errors))
 
     def _call_model_with_retries(
         self,
@@ -349,9 +342,7 @@ class GroqClient:
             except BadRequestError as exc:
                 last_exc = exc
                 msg = str(exc).lower()
-                if use_strict_schema and (
-                    "json_schema" in msg or "response_format" in msg or "not supported" in msg
-                ):
+                if use_strict_schema and ("json_schema" in msg or "response_format" in msg or "not supported" in msg):
                     logger.warning(
                         "Model=%s rejected strict json_schema; downgrading to json_object.",
                         model,
@@ -388,11 +379,7 @@ class GroqClient:
                 ValueError,
             ) as exc:
                 last_exc = exc
-                if (
-                    isinstance(exc, APIStatusError)
-                    and exc.status_code not in {408, 409, 429}
-                    and exc.status_code < 500
-                ):
+                if isinstance(exc, APIStatusError) and exc.status_code not in {408, 409, 429} and exc.status_code < 500:
                     raise
                 if attempt < max_attempts:
                     self._backoff(attempt, reason=str(exc))

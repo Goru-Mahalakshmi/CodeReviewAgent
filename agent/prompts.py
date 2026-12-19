@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from agent.models import PRInput, ParsedDiff
+from agent.models import ParsedDiff, PRInput
 
 REVIEW_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -52,13 +52,15 @@ def build_system_prompt(*, use_memory: bool) -> str:
     """Build system instructions for baseline or memory-augmented PR review."""
     memory_rule = (
         "Team memory is ENABLED. Ground comments in the provided Team Memory Context whenever applicable, "
-        "respecting team conventions, recurring mistake history, rejected suggestion types, and past architectural decisions. "
-        "For every comment influenced by memory, clearly cite the reason in `memory_basis` "
-        '(e.g., "Flagged because this pattern appeared in 4 earlier PRs" or '
-        '"Team decision PR-04: use query builder instead of raw SQL"). '
-        'If a comment is a general finding not tied to memory, set `memory_basis` to "".'
+        "respecting team conventions, recurring mistake history, rejected suggestion types, "
+        "and past architectural decisions. "
+        "Each memory item in Team Memory Context is prefixed with `[MEM-k]`. "
+        "For every comment directly influenced by a recalled memory, cite its `[MEM-k]` ID and reference or quote "
+        'that real memory in `memory_basis` (e.g., "[MEM-1] Team decision: use query builder instead of raw SQL"). '
+        "NEVER invent a memory or cite an ID not listed in Team Memory Context. "
+        'If a comment is a general finding not backed by any listed `[MEM-k]` item, set `memory_basis` to "".'
         if use_memory
-        else "Team memory is DISABLED (baseline generic review). Set `memory_basis` to \"\" on every comment."
+        else 'Team memory is DISABLED (baseline generic review). Set `memory_basis` to "" on every comment.'
     )
 
     return (
@@ -66,7 +68,8 @@ def build_system_prompt(*, use_memory: bool) -> str:
         "Return ONLY valid JSON matching the exact schema:\n"
         f"{json.dumps(REVIEW_JSON_SCHEMA)}\n\n"
         "Rules:\n"
-        "- Only comment on concrete issues visible in the added/changed lines of the diff (bugs, security, error handling, missing tests, architecture, conventions).\n"
+        "- Only comment on concrete issues visible in the added/changed lines of the diff "
+        "(bugs, security, error handling, missing tests, architecture, conventions).\n"
         "- Keep comments actionable, concise, and include a concrete `suggested_fix`.\n"
         "- Use exact file paths and 1-based new-file line numbers from the diff hunks.\n"
         f"- {memory_rule}\n"
@@ -88,15 +91,9 @@ def build_user_prompt(
         else ""
     )
     trunc_note = (
-        "\nNote: Diff was truncated to fit context limits; focus on visible hunks."
-        if parsed.was_truncated
-        else ""
+        "\nNote: Diff was truncated to fit context limits; focus on visible hunks." if parsed.was_truncated else ""
     )
-    memory_block = (
-        f"\n### Team Memory Context\n{memory_context.strip()}\n"
-        if memory_context.strip()
-        else ""
-    )
+    memory_block = f"\n### Team Memory Context\n{memory_context.strip()}\n" if memory_context.strip() else ""
 
     return (
         f"### Pull Request Metadata\n"

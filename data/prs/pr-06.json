@@ -1,0 +1,38 @@
+{
+  "pr_id": "pr-06",
+  "title": "Add partial refunds",
+  "author": "Ananya Menon",
+  "files_changed": [
+    "payments/partial_refunds.py"
+  ],
+  "diff": "diff --git a/payments/partial_refunds.py b/payments/partial_refunds.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/partial_refunds.py\n@@ -0,0 +1,12 @@\n+from decimal import Decimal\n+from app.gateway import gateway\n+from app.models import Order\n+\n+\n+def partial_refund(order: Order, amount: Decimal | None):\n+    remaining = order.total - amount\n+    try:\n+        gateway.refund(order.charge_id, amount, timeout=5)\n+    except Exception:\n+        return None\n+    return remaining\n",
+  "human_review_comments": [
+    {
+      "file": "payments/partial_refunds.py",
+      "line": 7,
+      "comment": "This breaks on a null or negative amount. Guard it first."
+    },
+    {
+      "file": "payments/partial_refunds.py",
+      "line": 10,
+      "comment": "A bare except hides gateway failures from on-call."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "input-validation",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "error-handling",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

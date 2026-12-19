@@ -16,9 +16,7 @@ class PRInput(BaseModel):
     pr_id: str | None = Field(default=None, description="Optional PR identifier")
     title: str = Field(..., min_length=1, description="Pull request title")
     author: str = Field(default="unknown", description="Author handle or name")
-    files_changed: list[str] = Field(
-        default_factory=list, description="Explicit list of changed file paths"
-    )
+    files_changed: list[str] = Field(default_factory=list, description="Explicit list of changed file paths")
     diff: str = Field(default="", description="Unified diff text")
     description: str = Field(default="", description="Optional PR description")
     repo: str = Field(default="payflow-orders", description="Repository name")
@@ -63,6 +61,8 @@ class ReviewOutput(BaseModel):
     comments: list[ReviewComment] = Field(default_factory=list)
     model_used: str = Field(default="")
     memory_enabled: bool = Field(default=False)
+    memory_status: str = Field(default="disabled")
+    recalled_count: int = Field(default=0)
     cached: bool = Field(default=False)
     warnings: list[str] = Field(default_factory=list)
     suppressed_count: int = Field(default=0)

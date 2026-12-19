@@ -1,0 +1,28 @@
+{
+  "pr_id": "pr-03",
+  "title": "Handle gateway webhook",
+  "author": "Priya Nair",
+  "files_changed": [
+    "payments/webhooks.py"
+  ],
+  "diff": "diff --git a/payments/webhooks.py b/payments/webhooks.py\nnew file mode 100644\n--- /dev/null\n+++ b/payments/webhooks.py\n@@ -0,0 +1,9 @@\n+from sqlalchemy.orm import Session\n+from app.services import mark_paid\n+\n+\n+def handle_event(db: Session, event: dict):\n+    try:\n+        mark_paid(db, event[\"order_id\"])\n+    except Exception:\n+        pass\n",
+  "human_review_comments": [
+    {
+      "file": "payments/webhooks.py",
+      "line": 8,
+      "comment": "Do not swallow this exception. Log it with the order id and re-raise."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "error-handling",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "The formatter already handles layout."
+    }
+  ]
+}

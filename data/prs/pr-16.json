@@ -1,0 +1,48 @@
+{
+  "pr_id": "pr-16",
+  "title": "Add order export",
+  "author": "Sameer Iqbal",
+  "files_changed": [
+    "orders/export.py"
+  ],
+  "diff": "diff --git a/orders/export.py b/orders/export.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/export.py\n@@ -0,0 +1,13 @@\n+from fastapi import APIRouter, Depends\n+from sqlalchemy import text\n+from sqlalchemy.orm import Session\n+from app.db import get_db\n+from app.services import to_csv\n+\n+router = APIRouter()\n+\n+\n+@router.get(\"/orders/export\")\n+def exportOrders(db: Session = Depends(get_db)):\n+    rows = db.execute(text(\"SELECT * FROM orders\")).all()\n+    return to_csv(rows)\n",
+  "human_review_comments": [
+    {
+      "file": "orders/export.py",
+      "line": 10,
+      "comment": "Please add tests before we merge a new route."
+    },
+    {
+      "file": "orders/export.py",
+      "line": 11,
+      "comment": "Naming does not match the rest of the service (snake_case)."
+    },
+    {
+      "file": "orders/export.py",
+      "line": 12,
+      "comment": "Team decision: no raw SQL. Use the SQLAlchemy query builder."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "testing",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "naming",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "security",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Style is enforced by ruff in CI."
+    }
+  ]
+}

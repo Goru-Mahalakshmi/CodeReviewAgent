@@ -1,0 +1,28 @@
+{
+  "pr_id": "pr-09",
+  "title": "Search orders by reference",
+  "author": "Ravi Kumar",
+  "files_changed": [
+    "orders/search.py"
+  ],
+  "diff": "diff --git a/orders/search.py b/orders/search.py\nnew file mode 100644\n--- /dev/null\n+++ b/orders/search.py\n@@ -0,0 +1,7 @@\n+from sqlalchemy import text\n+from sqlalchemy.orm import Session\n+\n+\n+def find_by_reference(db: Session, reference: str):\n+    query = \"SELECT * FROM orders WHERE reference LIKE '%\" + reference + \"%'\"\n+    return db.execute(text(query)).all()\n",
+  "human_review_comments": [
+    {
+      "file": "orders/search.py",
+      "line": 6,
+      "comment": "Team decision: no raw SQL. Use the SQLAlchemy query builder."
+    }
+  ],
+  "outcomes": [
+    {
+      "category": "security",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "category": "style",
+      "accepted": false,
+      "reason": "Not worth a review comment."
+    }
+  ]
+}

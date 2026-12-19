@@ -36,6 +36,7 @@ def _make_settings(
         hindsight_api_key="",
         hindsight_base_url="https://api.hindsight.vectorize.io",
         hindsight_bank_id="test-bank",
+        hindsight_bank_mode="demo",
         band_agent_id="",
         band_api_key="",
         band_rest_url="https://app.band.ai",
@@ -44,6 +45,8 @@ def _make_settings(
         max_diff_chars=28000,
         max_retries=3,
         base_backoff_seconds=0.5,
+        rejection_suppress_threshold=2,
+        recurring_escalate_threshold=3,
         log_level="INFO",
     )
 
